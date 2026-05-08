@@ -1,0 +1,1720 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Color Generator</title>
+<style>
+/* ══════════════════════════════════════════
+   DESIGN TOKENS — Neo-tactile Soft UI
+   Inspired by: Vertical 2:3 kit
+══════════════════════════════════════════ */
+:root{
+  /* Surface */
+  --bg:      #e2e8f2;
+  --bg-card: #e8edf6;
+  --bg-deep: #dce2ec;
+  --bg-inset:#d8dde8;
+
+  /* Text */
+  --t1: #1c2a3a;
+  --t2: #4a5a70;
+  --t3: #8a9ab2;
+  --t4: #b0bece;
+
+  /* Shadows — neumorphic */
+  --sd: #b2bccb;
+  --sl: #ffffff;
+  --neu:    8px 8px 20px var(--sd), -5px -5px 14px var(--sl);
+  --neu-md: 5px 5px 14px var(--sd), -3px -3px 10px var(--sl);
+  --neu-sm: 3px 3px 8px  var(--sd), -2px -2px  6px var(--sl);
+  --neu-in: inset 3px 3px 8px var(--sd), inset -3px -3px 8px var(--sl);
+  --neu-ins:inset 2px 2px 5px var(--sd), inset -2px -2px 5px var(--sl);
+
+  /* Accents */
+  --accent:   #22c55e;
+  --accent-g: rgba(34,197,94,.3);
+  --orange:   #ff6b2f;
+  --orange-g: rgba(255,107,47,.35);
+  --blue:     #3b82f6;
+  --blue-g:   rgba(59,130,246,.35);
+  --purple:   #8b5cf6;
+
+  /* Radius */
+  --r:  22px;
+  --r2: 16px;
+  --r3: 12px;
+  --r4: 50px;  /* pill */
+
+  /* Code */
+  --code-bg: #131825;
+}
+
+[data-theme="dark"]{
+  --bg:      #1b2030;
+  --bg-card: #202636;
+  --bg-deep: #161b28;
+  --bg-inset:#131824;
+  --t1: #dde8f8;
+  --t2: #7a8aa8;
+  --t3: #3a4a62;
+  --t4: #2a3a52;
+  --sd: #0e1320;
+  --sl: #2c3650;
+  --code-bg: #0c1020;
+}
+
+/* ── RESET ── */
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',sans-serif;
+  background:var(--bg);color:var(--t1);min-height:100vh;font-size:13px;
+  transition:background .35s, color .35s;
+  /* Subtle radial gradient like the reference */
+  background-image:radial-gradient(ellipse at 20% 10%, rgba(255,255,255,.18) 0%, transparent 60%),
+                   radial-gradient(ellipse at 80% 90%, rgba(180,196,220,.2) 0%, transparent 60%);
+}
+
+/* ══════════════════════════════════════════
+   HEADER
+══════════════════════════════════════════ */
+.hdr{
+  padding:14px 28px;display:flex;align-items:center;gap:16px;
+  position:sticky;top:0;z-index:100;background:var(--bg);
+  background-image:radial-gradient(ellipse at 20% 50%, rgba(255,255,255,.14) 0%, transparent 70%);
+}
+.hdr-logo{
+  display:flex;align-items:center;gap:10px;
+  font-weight:800;font-size:14px;letter-spacing:-.3px;
+  text-decoration:none;color:var(--t1);
+}
+.logo-dot{
+  width:32px;height:32px;border-radius:50%;
+  background:linear-gradient(145deg,#4ade80,#16a34a);
+  box-shadow:0 0 0 3px var(--bg), var(--neu-md),
+             0 0 18px rgba(34,197,94,.25);
+  flex-shrink:0;
+}
+.logo-slash{color:var(--t3);font-weight:300;margin:0 3px}
+.logo-prod{color:var(--t2)}
+
+.hdr-nav{display:flex;gap:4px;margin-left:auto}
+.hdr-nav a{
+  color:var(--t3);text-decoration:none;font-size:12px;font-weight:500;
+  padding:7px 14px;border-radius:var(--r4);transition:all .2s;
+}
+.hdr-nav a:hover{color:var(--t2);box-shadow:var(--neu-sm);background:var(--bg-card)}
+
+.hdr-r{display:flex;gap:8px;align-items:center}
+
+/* ══════════════════════════════════════════
+   BUTTONS
+══════════════════════════════════════════ */
+/* Default — raised pill */
+.btn{
+  height:36px;padding:0 18px;border:none;border-radius:var(--r4);
+  background:var(--bg-card);color:var(--t2);
+  font-size:12px;font-weight:700;letter-spacing:.01em;
+  cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+  box-shadow:var(--neu-md);transition:all .18s ease;
+  white-space:nowrap;position:relative;
+}
+.btn:hover{color:var(--t1);box-shadow:6px 6px 18px var(--sd),-4px -4px 13px var(--sl)}
+.btn:active,.btn.pressed{
+  box-shadow:var(--neu-in);color:var(--t1);
+  transform:scale(.98);
+}
+.btn.active{box-shadow:var(--neu-in);color:var(--accent)}
+
+/* Orange CTA — like "Defalit" in reference */
+.btn-orange{
+  background:linear-gradient(145deg,#ff8050,#ff5010);
+  color:#fff;font-weight:800;
+  box-shadow:var(--neu-md), 0 4px 20px var(--orange-g);
+}
+.btn-orange:hover{box-shadow:6px 8px 22px var(--sd),-4px -4px 12px var(--sl), 0 6px 26px var(--orange-g);color:#fff}
+.btn-orange:active{box-shadow:var(--neu-in), 0 2px 10px var(--orange-g)}
+
+/* Figma purple */
+.btn-figma{
+  background:linear-gradient(145deg,#9b6bf0,#6d28d9);
+  color:#fff;font-weight:800;
+  box-shadow:var(--neu-md), 0 4px 20px rgba(109,40,217,.35);
+}
+.btn-figma:hover{color:#fff;box-shadow:6px 8px 22px var(--sd),-4px -4px 12px var(--sl), 0 6px 26px rgba(109,40,217,.4)}
+
+/* Dark pill (Hover/Pressed/Loading states from reference) */
+.btn-dark{
+  background:linear-gradient(145deg,#2e3a4e,#1e2838);
+  color:#c8d4e8;font-weight:700;
+  box-shadow:var(--neu-md);
+}
+.btn-dark:hover{color:#e0ecff}
+
+/* Small export buttons */
+.btn-sm{height:30px;padding:0 13px;font-size:11px}
+
+/* Icon circle */
+.btn-ico{
+  width:38px;height:38px;padding:0;
+  border-radius:50%;justify-content:center;font-size:16px;
+}
+
+/* ══════════════════════════════════════════
+   TOGGLE SWITCH (dark mode) — neumorphic pill
+══════════════════════════════════════════ */
+.tgl-wrap{display:flex;align-items:center;gap:9px;cursor:pointer;user-select:none}
+.tgl-emoji{font-size:14px;transition:transform .3s}
+.tgl-track{
+  width:50px;height:26px;border-radius:13px;
+  background:var(--bg);box-shadow:var(--neu-in);
+  position:relative;transition:box-shadow .25s;
+}
+.tgl-track.on{
+  box-shadow:var(--neu-in);
+  background:linear-gradient(145deg,rgba(34,197,94,.08),rgba(34,197,94,.03));
+}
+.tgl-thumb{
+  width:20px;height:20px;border-radius:50%;
+  background:var(--bg-card);box-shadow:var(--neu-md);
+  position:absolute;top:3px;left:3px;
+  transition:left .28s cubic-bezier(.34,1.56,.64,1),background .25s,box-shadow .25s;
+}
+.tgl-track.on .tgl-thumb{
+  left:27px;
+  background:var(--accent);
+  box-shadow:2px 3px 8px rgba(0,0,0,.2),-1px -1px 4px var(--sl),
+             0 0 12px var(--accent-g);
+}
+
+/* ══════════════════════════════════════════
+   LAYOUT
+══════════════════════════════════════════ */
+.wrap{max-width:960px;margin:0 auto;padding:6px 22px 36px;display:flex;flex-direction:column;gap:18px}
+
+/* ── CARD ── */
+.card{
+  background:var(--bg-card);border-radius:var(--r);
+  box-shadow:var(--neu);border:none;
+  transition:box-shadow .3s;
+}
+/* Orange glow variant (Controls card — like "Cards" in reference) */
+.card-glow{
+  box-shadow:var(--neu),
+    0 0 0 1.5px rgba(255,255,255,.5) inset,
+    0 0 30px -8px var(--glow-color, rgba(255,107,47,0));
+  transition:box-shadow .4s;
+}
+
+/* ══════════════════════════════════════════
+   CONTROLS
+══════════════════════════════════════════ */
+.ctrl-grid{display:grid;grid-template-columns:285px 1fr;min-height:180px}
+
+/* Color picker column */
+.picker-col{
+  padding:22px;
+  border-right:1.5px solid rgba(255,255,255,.6);
+}
+[data-theme="dark"] .picker-col{border-right-color:rgba(255,255,255,.04)}
+
+.hex-row{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+
+/* Color swatch circle with glow — like "Cards" example */
+.swatch-ring{
+  width:50px;height:50px;border-radius:50%;
+  padding:3px;background:var(--bg-card);
+  box-shadow:var(--neu-md);
+  cursor:pointer;flex-shrink:0;
+  transition:box-shadow .3s;
+  position:relative;
+}
+/* Dynamic glow via JS */
+.swatch-ring::after{
+  content:'';position:absolute;inset:-4px;border-radius:50%;
+  background:transparent;
+  box-shadow:0 0 0 0 transparent;
+  transition:box-shadow .3s;pointer-events:none;
+}
+.swatch-inner{width:100%;height:100%;border-radius:50%;transition:background .2s}
+
+.hex-inp{
+  font-family:'SFMono-Regular',Consolas,monospace;
+  font-size:18px;font-weight:800;letter-spacing:-.5px;
+  border:none;background:transparent;color:var(--t1);
+  width:100px;outline:none;
+}
+.hex-inp::placeholder{color:var(--t3)}
+
+/* Mode selector — inset pill */
+.mode-sel{
+  margin-left:auto;border:none;border-radius:var(--r4);
+  background:var(--bg);color:var(--t2);
+  padding:5px 13px;font-size:11px;font-weight:700;
+  cursor:pointer;outline:none;box-shadow:var(--neu-ins);
+  transition:box-shadow .2s;-webkit-appearance:none;
+}
+.mode-sel:focus{box-shadow:var(--neu-ins), 0 0 0 2px var(--accent-g)}
+
+/* Sliders */
+.sliders{display:flex;flex-direction:column;gap:11px}
+.sl-row{display:flex;align-items:center;gap:10px}
+.sl-lbl{font-size:10px;font-weight:900;color:var(--t3);width:12px;letter-spacing:.05em}
+.sl-val{font-size:12px;font-weight:700;color:var(--t2);width:27px;text-align:right}
+
+input[type=range].sl{
+  flex:1;-webkit-appearance:none;appearance:none;
+  height:16px;border-radius:8px;outline:none;cursor:pointer;
+  background:var(--bg);
+  border:1.5px solid rgba(0,0,0,.08);
+  box-shadow:none;
+}
+[data-theme="dark"] input[type=range].sl{border-color:rgba(255,255,255,.06)}
+input[type=range].sl::-webkit-slider-thumb{
+  -webkit-appearance:none;width:24px;height:24px;border-radius:50%;
+  background:var(--bg-card);
+  box-shadow:3px 3px 9px var(--sd),-2px -2px 6px var(--sl);
+  cursor:pointer;transition:box-shadow .15s;border:none;
+}
+input[type=range].sl::-webkit-slider-thumb:hover{
+  box-shadow:4px 4px 11px var(--sd),-3px -3px 8px var(--sl);
+}
+input[type=range].sl::-moz-range-thumb{
+  width:24px;height:24px;border-radius:50%;border:none;
+  background:var(--bg-card);
+  box-shadow:3px 3px 9px var(--sd),-2px -2px 6px var(--sl);
+}
+
+/* Algo column */
+.algo-col{padding:22px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.fg{display:flex;flex-direction:column;gap:7px}
+.lbl{font-size:10px;font-weight:800;color:var(--t3);text-transform:uppercase;letter-spacing:.1em}
+
+/* Select inputs — inset focus ring like reference */
+.sel-w{position:relative}
+.sel-w::after{
+  content:'⌄';position:absolute;right:12px;top:50%;transform:translateY(-52%);
+  font-size:13px;font-weight:700;color:var(--t3);pointer-events:none;line-height:1;
+}
+.fg-sel{
+  width:100%;border:none;border-radius:var(--r2);
+  background:var(--bg);color:var(--t1);
+  padding:10px 32px 10px 14px;font-size:14px;font-weight:600;
+  cursor:pointer;-webkit-appearance:none;appearance:none;outline:none;
+  box-shadow:var(--neu-in);transition:box-shadow .2s;
+}
+/* Focus ring — always visible like reference */
+.fg-sel:focus{
+  box-shadow:var(--neu-in),
+    0 0 0 2px var(--bg),
+    0 0 0 4px var(--blue);
+}
+
+.cval{font-size:26px;font-weight:800;color:var(--t1);margin-bottom:7px;letter-spacing:-1px}
+input[type=range].csl{
+  width:100%;-webkit-appearance:none;appearance:none;
+  height:6px;border-radius:3px;outline:none;cursor:pointer;
+  background:var(--bg);box-shadow:var(--neu-ins);
+}
+input[type=range].csl::-webkit-slider-thumb{
+  -webkit-appearance:none;width:20px;height:20px;border-radius:50%;
+  background:var(--bg-card);box-shadow:3px 3px 8px var(--sd),-2px -2px 6px var(--sl);
+  cursor:pointer;
+}
+input[type=range].csl::-moz-range-thumb{
+  width:20px;height:20px;border-radius:50%;border:none;
+  background:var(--bg-card);box-shadow:3px 3px 8px var(--sd),-2px -2px 6px var(--sl);
+}
+
+.cnt-row{display:flex;align-items:center;gap:12px}
+.cnt-btn{
+  width:38px;height:38px;border:none;border-radius:var(--r3);
+  background:var(--bg-card);color:var(--t2);
+  font-size:22px;font-weight:300;line-height:1;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  box-shadow:var(--neu-md);transition:all .15s;
+}
+.cnt-btn:hover{box-shadow:5px 5px 14px var(--sd),-3px -3px 10px var(--sl);color:var(--t1)}
+.cnt-btn:active{box-shadow:var(--neu-in);transform:scale(.95)}
+.cnt-val{font-size:28px;font-weight:800;min-width:36px;text-align:center;color:var(--t1)}
+
+/* ══════════════════════════════════════════
+   IMAGE UPLOAD
+══════════════════════════════════════════ */
+.upload-card{display:none}.upload-card.open{display:block}
+.upload-inner{padding:20px}
+.sec-lbl{font-size:10px;font-weight:800;color:var(--t3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:14px}
+.drop{
+  border:2px dashed rgba(0,0,0,.1);border-radius:var(--r);
+  padding:30px 20px;text-align:center;cursor:pointer;
+  background:var(--bg);box-shadow:var(--neu-in);transition:all .22s;
+}
+[data-theme="dark"] .drop{border-color:rgba(255,255,255,.07)}
+.drop:hover,.drop.over{border-color:var(--accent);box-shadow:var(--neu-in), 0 0 20px -4px var(--accent-g)}
+.drop-ico{font-size:32px;margin-bottom:8px}
+.drop-txt{color:var(--t2);font-size:13px}
+.drop-txt b{color:var(--accent)}
+.prev-row{display:none;margin-top:16px;gap:16px;align-items:flex-start}
+.prev-row.show{display:flex}
+.prev-img{width:114px;height:88px;object-fit:cover;border-radius:var(--r2);box-shadow:var(--neu-md);flex-shrink:0}
+.ext-lbl{font-size:10px;font-weight:800;color:var(--t3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px}
+.ext-colors{display:flex;flex-wrap:wrap;gap:8px}
+.ext-c{
+  width:50px;height:50px;border-radius:var(--r2);cursor:pointer;
+  box-shadow:var(--neu-md);transition:all .17s;
+  display:flex;align-items:flex-end;justify-content:center;
+  padding-bottom:5px;font-size:8px;font-weight:700;
+  text-shadow:0 1px 3px rgba(0,0,0,.5);
+}
+.ext-c:hover{transform:translateY(-4px);box-shadow:6px 8px 18px var(--sd),-3px -3px 10px var(--sl)}
+
+/* ══════════════════════════════════════════
+   PALETTE
+══════════════════════════════════════════ */
+.pal-hdr{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 22px;border-bottom:1.5px solid rgba(255,255,255,.55);
+  gap:10px;flex-wrap:wrap;
+}
+[data-theme="dark"] .pal-hdr{border-bottom-color:rgba(255,255,255,.04)}
+.pal-name input{
+  background:transparent;border:none;outline:none;
+  font-size:18px;font-weight:800;color:var(--t1);letter-spacing:-.3px;
+  border-bottom:2px solid transparent;transition:border-color .2s;
+}
+.pal-name input:focus{border-bottom-color:rgba(59,130,246,.5)}
+.pal-btns{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+
+/* Color-blindness bar */
+.cb-bar{
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+  padding:10px 22px;border-bottom:1.5px solid rgba(255,255,255,.55);
+}
+[data-theme="dark"] .cb-bar{border-bottom-color:rgba(255,255,255,.04)}
+.cb-lbl{font-size:10px;font-weight:800;color:var(--t3);text-transform:uppercase;letter-spacing:.09em;margin-right:4px}
+
+/* Vision pills — like segmented selector in reference */
+.cb-btn{
+  height:27px;padding:0 12px;border:none;border-radius:var(--r4);
+  background:var(--bg);color:var(--t3);font-size:11px;font-weight:700;
+  cursor:pointer;box-shadow:var(--neu-sm);transition:all .18s;
+}
+.cb-btn:hover{color:var(--t2)}
+.cb-btn.on{box-shadow:var(--neu-in);color:var(--blue)}
+
+/* ══════════════════════════════════════════
+   SWATCHES — elevated tactile cards
+══════════════════════════════════════════ */
+.swatches{
+  padding:18px;
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:9px;
+  transition:filter .3s;
+}
+.sw{
+  border-radius:var(--r2);min-height:134px;
+  position:relative;cursor:pointer;overflow:hidden;
+  /* Each swatch is its own raised element */
+  box-shadow:5px 5px 14px rgba(0,0,0,.18),-2px -2px 8px rgba(255,255,255,.5);
+  display:flex;flex-direction:column;justify-content:space-between;
+  padding:10px;transition:all .2s ease;
+}
+.sw:hover{
+  transform:translateY(-5px) scale(1.02);
+  box-shadow:8px 14px 26px rgba(0,0,0,.22),-3px -3px 10px rgba(255,255,255,.5);
+  z-index:3;
+}
+.sw:active{transform:translateY(-2px) scale(.99)}
+
+.sw-top{display:flex;flex-direction:column;gap:3px}
+.sw-badge{
+  display:inline-block;font-size:8px;font-weight:900;
+  padding:3px 7px;border-radius:5px;width:fit-content;
+  letter-spacing:.06em;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+}
+.sw-badge.aaa {background:rgba(20,83,45,.75); color:#86efac}
+.sw-badge.aa  {background:rgba(30,58,95,.78); color:#93c5fd}
+.sw-badge.aa-lg{background:rgba(68,51,10,.82);color:#fcd34d}
+.sw-badge.fail{background:rgba(59,15,15,.82); color:#fca5a5}
+
+.sw-bot{display:flex;flex-direction:column;gap:3px}
+.sw-num{font-size:12px;font-weight:900;line-height:1}
+.sw-hex{font-size:9px;font-weight:600;opacity:.88;
+  font-family:'SFMono-Regular',Consolas,monospace;margin-top:2px}
+/* Dot indicator for base color */
+.sw-dot{
+  position:absolute;top:10px;right:10px;
+  width:8px;height:8px;border-radius:50%;
+  background:rgba(255,255,255,.9);
+  box-shadow:0 0 0 2px rgba(0,0,0,.12),0 0 6px rgba(255,255,255,.6);
+}
+
+/* ══════════════════════════════════════════
+   ACCESSIBILITY PANEL
+══════════════════════════════════════════ */
+.a11y-card{display:none}.a11y-card.open{display:block}
+.a11y-hdr{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 22px;border-bottom:1.5px solid rgba(255,255,255,.55);
+}
+[data-theme="dark"] .a11y-hdr{border-bottom-color:rgba(255,255,255,.04)}
+.a11y-title{font-size:15px;font-weight:800;display:flex;align-items:center;gap:10px;letter-spacing:-.3px}
+.live-badge{
+  font-size:9px;font-weight:800;padding:3px 10px;border-radius:var(--r4);
+  background:var(--bg);color:var(--accent);box-shadow:var(--neu-sm);
+  text-transform:uppercase;letter-spacing:.08em;
+}
+.a11y-desc{font-size:12px;color:var(--t3);padding:12px 22px;border-bottom:1.5px solid rgba(255,255,255,.5)}
+[data-theme="dark"] .a11y-desc{border-bottom-color:rgba(255,255,255,.04)}
+
+/* Pair checker */
+.pair-sec{padding:18px 22px;border-bottom:1.5px solid rgba(255,255,255,.5)}
+[data-theme="dark"] .pair-sec{border-bottom-color:rgba(255,255,255,.04)}
+.pair-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:12px}
+.pair-preview{
+  width:96px;height:58px;border-radius:var(--r2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:800;transition:all .3s;flex-shrink:0;
+  box-shadow:var(--neu-md);
+}
+.pair-info{display:flex;flex-direction:column;gap:4px;flex:1;min-width:150px}
+.pair-ratio{font-size:32px;font-weight:900;line-height:1;letter-spacing:-1px}
+.pair-badges{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+.w-badge{font-size:10px;font-weight:700;padding:3px 9px;border-radius:5px}
+.w-aaa  {background:#14532d;color:#86efac}
+.w-aa   {background:#1e3a5f;color:#93c5fd}
+.w-aalg {background:#44330a;color:#fcd34d}
+.w-fail {background:#3b0f0f;color:#fca5a5}
+
+/* Contrast table */
+.ct-wrap{padding:16px 22px;overflow-x:auto}
+table.ct{width:100%;border-collapse:separate;border-spacing:0 5px;font-size:12px}
+table.ct th{
+  padding:6px 12px;text-align:left;
+  font-size:10px;font-weight:800;color:var(--t3);
+  text-transform:uppercase;letter-spacing:.07em;
+}
+table.ct td{
+  padding:9px 12px;vertical-align:middle;
+  background:var(--bg);transition:background .15s;
+}
+table.ct td:first-child{border-radius:var(--r3) 0 0 var(--r3)}
+table.ct td:last-child {border-radius:0 var(--r3) var(--r3) 0}
+table.ct tr:hover td{background:var(--bg-deep)}
+.ct-sw{width:32px;height:32px;border-radius:8px;display:inline-block;
+  vertical-align:middle;box-shadow:var(--neu-sm)}
+.cr{font-family:'SFMono-Regular',Consolas,monospace;font-weight:700}
+.cr.g{color:#16a34a} .cr.m{color:#b45309} .cr.b{color:#dc2626}
+[data-theme="dark"] .cr.g{color:#4ade80}
+[data-theme="dark"] .cr.m{color:#fcd34d}
+[data-theme="dark"] .cr.b{color:#f87171}
+.lvl{display:inline-block;font-size:9px;font-weight:800;
+  padding:3px 7px;border-radius:4px;margin:1px}
+
+/* ══════════════════════════════════════════
+   CODE CARD — Dark Elevation (like reference)
+══════════════════════════════════════════ */
+.code-card{
+  background:var(--code-bg);
+  border-radius:var(--r);
+  /* Dark neumorphic + blue glow at bottom edge */
+  box-shadow:
+    10px 10px 30px rgba(0,0,0,.55),
+    -4px -4px 16px rgba(255,255,255,.03),
+    0 0 0 1px rgba(255,255,255,.05) inset,
+    /* Blue glow line — like the Elevation card */
+    0 1px 0 rgba(59,130,246,.35) inset,
+    0 -1px 0 rgba(59,130,246,.25) inset,
+    0 20px 60px -20px rgba(59,130,246,.25);
+}
+.code-hdr{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 20px;
+  border-bottom:1px solid rgba(255,255,255,.06);
+  flex-wrap:wrap;gap:8px;
+}
+.tab-grp{display:flex;gap:4px}
+.tab{
+  height:32px;padding:0 15px;border:none;border-radius:var(--r4);
+  background:transparent;color:rgba(255,255,255,.28);
+  font-size:12px;font-weight:700;cursor:pointer;transition:all .18s;
+}
+.tab:hover{background:rgba(255,255,255,.06);color:rgba(255,255,255,.6)}
+.tab.on{
+  background:rgba(255,255,255,.1);color:#fff;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),
+             inset 0 1px 0 rgba(255,255,255,.08);
+}
+.fmt-grp{display:flex;gap:3px}
+.fmt{
+  height:28px;padding:0 11px;border:none;border-radius:var(--r4);
+  background:transparent;color:rgba(255,255,255,.2);
+  font-size:11px;font-weight:700;cursor:pointer;transition:all .18s;
+}
+.fmt:hover{background:rgba(255,255,255,.06);color:rgba(255,255,255,.5)}
+.fmt.on{
+  background:rgba(59,130,246,.2);color:rgba(180,210,255,.95);
+  box-shadow:inset 0 0 0 1px rgba(59,130,246,.3);
+}
+.code-body{position:relative}
+pre.code{
+  padding:18px 20px;
+  font-family:'SFMono-Regular','Fira Code',Consolas,monospace;
+  font-size:12px;line-height:1.9;
+  overflow-x:auto;max-height:280px;overflow-y:auto;
+  color:rgba(200,218,255,.72);
+}
+pre.code::-webkit-scrollbar{width:5px;height:5px}
+pre.code::-webkit-scrollbar-thumb{background:rgba(59,130,246,.2);border-radius:4px}
+pre.code::-webkit-scrollbar-track{background:transparent}
+.cm {color:rgba(80,100,140,.85)}
+.cs {color:#ff79c6}
+.cv {color:#8be9fd}
+.cc {color:rgba(98,114,164,.8)}
+.cv2{color:#50fa7b}
+.btn-copy{
+  position:absolute;top:13px;right:13px;
+  height:28px;padding:0 13px;
+  background:rgba(59,130,246,.12);
+  border:1px solid rgba(59,130,246,.25);
+  border-radius:var(--r4);
+  color:rgba(147,197,253,.7);font-size:11px;font-weight:700;
+  cursor:pointer;display:flex;align-items:center;gap:5px;transition:all .18s;
+}
+.btn-copy:hover{background:rgba(59,130,246,.22);color:rgba(147,197,253,1)}
+.btn-copy.ok{color:#50fa7b;border-color:rgba(80,250,123,.3);background:rgba(80,250,123,.08)}
+
+/* ══════════════════════════════════════════
+   FIGMA PUSH MODAL
+══════════════════════════════════════════ */
+.modal-overlay{
+  position:fixed;inset:0;z-index:999;
+  background:rgba(15,20,35,.5);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .25s;
+}
+.modal-overlay.open{opacity:1;pointer-events:all}
+
+.modal{
+  background:var(--bg-card);border-radius:var(--r);
+  box-shadow:var(--neu),
+    0 0 0 1.5px rgba(255,255,255,.55) inset,
+    0 0 60px -10px rgba(109,40,217,.3);
+  padding:28px;width:480px;max-width:calc(100vw - 32px);
+  transform:translateY(18px) scale(.97);
+  transition:transform .28s cubic-bezier(.34,1.4,.64,1);
+}
+.modal-overlay.open .modal{transform:translateY(0) scale(1)}
+
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.modal-title{font-size:17px;font-weight:800;letter-spacing:-.4px;display:flex;align-items:center;gap:9px}
+.modal-title span{
+  font-size:10px;font-weight:700;padding:3px 10px;border-radius:var(--r4);
+  background:rgba(109,40,217,.12);color:var(--purple);
+  text-transform:uppercase;letter-spacing:.08em;
+}
+.modal-close{
+  width:32px;height:32px;border:none;border-radius:50%;
+  background:var(--bg);color:var(--t3);font-size:16px;
+  cursor:pointer;box-shadow:var(--neu-sm);
+  display:flex;align-items:center;justify-content:center;transition:all .15s;
+}
+.modal-close:hover{color:var(--t1);box-shadow:var(--neu-md)}
+
+.modal-field{display:flex;flex-direction:column;gap:7px;margin-bottom:16px}
+.modal-field .lbl{font-size:10px;font-weight:800;color:var(--t3);text-transform:uppercase;letter-spacing:.1em}
+.modal-inp{
+  width:100%;border:none;border-radius:var(--r2);
+  background:var(--bg);color:var(--t1);
+  padding:11px 14px;font-size:13px;font-weight:500;
+  box-shadow:var(--neu-in);outline:none;transition:box-shadow .2s;
+  font-family:inherit;
+}
+.modal-inp:focus{box-shadow:var(--neu-in), 0 0 0 2px var(--bg), 0 0 0 4px rgba(109,40,217,.4)}
+.modal-hint{font-size:11px;color:var(--t3);line-height:1.5}
+.modal-hint a{color:var(--purple);text-decoration:none;font-weight:600}
+.modal-hint a:hover{text-decoration:underline}
+.modal-hint code{
+  font-family:'SFMono-Regular',Consolas,monospace;font-size:10px;
+  background:var(--bg);padding:1px 6px;border-radius:4px;
+  box-shadow:var(--neu-ins);
+}
+
+.modal-url-row{display:flex;align-items:center;gap:0;overflow:hidden;border-radius:var(--r2);box-shadow:var(--neu-in)}
+.modal-url-pre{
+  padding:11px 12px;background:var(--bg-deep);
+  font-size:11px;font-weight:600;color:var(--t3);
+  font-family:'SFMono-Regular',Consolas,monospace;white-space:nowrap;
+  border-right:1px solid rgba(0,0,0,.07);
+}
+.modal-url-inp{
+  flex:1;border:none;background:var(--bg);color:var(--t1);
+  padding:11px 12px;font-size:13px;font-weight:500;
+  font-family:'SFMono-Regular',Consolas,monospace;
+  outline:none;
+}
+
+.modal-divider{height:1px;background:rgba(0,0,0,.06);margin:20px 0}
+[data-theme="dark"] .modal-divider{background:rgba(255,255,255,.06)}
+
+.modal-actions{display:flex;gap:10px;justify-content:flex-end}
+
+/* Status toast inside modal */
+.modal-status{
+  display:none;margin-top:14px;padding:11px 14px;border-radius:var(--r2);
+  font-size:12px;font-weight:600;line-height:1.5;
+}
+.modal-status.ok {display:block;background:rgba(34,197,94,.1); color:#16a34a;box-shadow:inset 0 0 0 1px rgba(34,197,94,.2)}
+.modal-status.err{display:block;background:rgba(239,68,68,.08); color:#dc2626;box-shadow:inset 0 0 0 1px rgba(239,68,68,.15)}
+.modal-status.load{display:block;background:rgba(59,130,246,.08);color:var(--blue);box-shadow:inset 0 0 0 1px rgba(59,130,246,.15)}
+[data-theme="dark"] .modal-status.ok {color:#4ade80}
+[data-theme="dark"] .modal-status.err{color:#f87171}
+
+/* Spinner */
+.spin{display:inline-block;animation:spin .7s linear infinite;margin-right:5px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ══════════════════════════════════════════
+   GUIDE MODAL (step-by-step)
+══════════════════════════════════════════ */
+.guide-modal{
+  width:560px;max-width:calc(100vw - 32px);
+  box-shadow:var(--neu),
+    0 0 0 1.5px rgba(255,255,255,.55) inset,
+    0 0 80px -16px rgba(109,40,217,.25);
+}
+
+/* Steps */
+.steps{display:flex;flex-direction:column;gap:10px;margin-bottom:22px}
+.step{
+  display:flex;gap:14px;align-items:flex-start;
+  padding:14px;border-radius:var(--r2);
+  background:var(--bg);box-shadow:var(--neu-sm);
+  transition:box-shadow .2s;
+}
+.step:hover{box-shadow:var(--neu-md)}
+
+.step-num{
+  width:32px;height:32px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:900;flex-shrink:0;
+  box-shadow:var(--neu-sm);
+}
+.step-num.s1{background:linear-gradient(145deg,#a78bfa,#7c3aed);color:#fff}
+.step-num.s2{background:linear-gradient(145deg,#60a5fa,#2563eb);color:#fff}
+.step-num.s3{background:linear-gradient(145deg,#34d399,#059669);color:#fff}
+.step-num.s4{background:linear-gradient(145deg,#f472b6,#db2777);color:#fff}
+
+.step-body{flex:1;min-width:0}
+.step-title{font-size:13px;font-weight:800;color:var(--t1);margin-bottom:4px}
+.step-desc{font-size:12px;color:var(--t2);line-height:1.6}
+.step-desc code{
+  font-family:'SFMono-Regular',Consolas,monospace;font-size:11px;
+  background:var(--bg-card);padding:1px 7px;border-radius:4px;
+  box-shadow:var(--neu-ins);color:var(--purple);font-weight:700;
+}
+.step-desc strong{color:var(--t1)}
+.step-tag{
+  display:inline-block;margin-top:6px;
+  font-size:10px;font-weight:800;padding:3px 9px;border-radius:var(--r4);
+  text-transform:uppercase;letter-spacing:.07em;
+}
+.step-tag.purple{background:rgba(109,40,217,.1);color:var(--purple)}
+.step-tag.blue  {background:rgba(59,130,246,.1); color:var(--blue)}
+.step-tag.green {background:rgba(34,197,94,.1);  color:var(--accent)}
+.step-tag.pink  {background:rgba(219,39,119,.1); color:#db2777}
+
+/* URL example box */
+.url-box{
+  margin-top:8px;padding:9px 12px;border-radius:var(--r3);
+  background:var(--bg-deep);box-shadow:var(--neu-ins);
+  font-family:'SFMono-Regular',Consolas,monospace;font-size:11px;
+  color:var(--t3);line-height:1.6;word-break:break-all;
+}
+.url-box .hi{color:var(--purple);font-weight:800;
+  background:rgba(109,40,217,.1);padding:0 3px;border-radius:3px}
+
+.guide-footer{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;flex-wrap:wrap;
+  padding-top:18px;border-top:1px solid rgba(0,0,0,.06);
+}
+[data-theme="dark"] .guide-footer{border-top-color:rgba(255,255,255,.06)}
+.guide-note{font-size:11px;color:var(--t3);line-height:1.5;max-width:300px}
+.guide-note strong{color:var(--t2)}
+</style>
+
+<!-- Color blindness SVG filters -->
+<svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <defs>
+    <filter id="cb-deut"><feColorMatrix type="matrix" values="0.625 0.375 0 0 0  0.700 0.300 0 0 0  0 0.300 0.700 0 0  0 0 0 1 0"/></filter>
+    <filter id="cb-prot"><feColorMatrix type="matrix" values="0.567 0.433 0 0 0  0.558 0.442 0 0 0  0 0.242 0.758 0 0  0 0 0 1 0"/></filter>
+    <filter id="cb-trit"><feColorMatrix type="matrix" values="0.950 0.050 0 0 0  0 0.433 0.567 0 0  0 0.475 0.525 0 0  0 0 0 1 0"/></filter>
+    <filter id="cb-achrom"><feColorMatrix type="matrix" values="0.299 0.587 0.114 0 0  0.299 0.587 0.114 0 0  0.299 0.587 0.114 0 0  0 0 0 1 0"/></filter>
+  </defs>
+</svg>
+</head>
+<body>
+
+<!-- ════════════ HEADER ════════════ -->
+<header class="hdr">
+  <a class="hdr-logo" href="#">
+    <div class="logo-dot"></div>
+    <span>kigen<span class="logo-slash">/</span><span class="logo-prod">Color Generator</span></span>
+  </a>
+  <nav class="hdr-nav">
+    <a href="#" onclick="event.preventDefault();openGuide()">Figma Plugin</a>
+    <a href="#">About</a>
+    <a href="#">Share</a>
+  </nav>
+  <div class="hdr-r">
+    <button class="btn btn-sm" id="btnUpload" onclick="toggleUpload()">🖼 Image</button>
+    <button class="btn btn-sm" id="btnA11y"   onclick="toggleA11y()">♿ Accessibility</button>
+    <div class="tgl-wrap" onclick="toggleTheme()" title="Dark / Light mode">
+      <span id="tglEmoji" class="tgl-emoji">🌙</span>
+      <div class="tgl-track" id="tglTrack"><div class="tgl-thumb"></div></div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- ════ CONTROLS ════ -->
+  <div class="card card-glow ctrl-grid" id="ctrlCard">
+    <!-- Color picker -->
+    <div class="picker-col">
+      <div class="hex-row">
+        <input type="color" id="nativePicker" style="position:absolute;opacity:0;width:0;height:0">
+        <div class="swatch-ring" id="swatchRing" onclick="document.getElementById('nativePicker').click()">
+          <div class="swatch-inner" id="swatchInner"></div>
+        </div>
+        <input class="hex-inp" id="hexInp" value="#9DA634" oninput="onHexInput(this.value)" spellcheck="false">
+        <select class="mode-sel" id="modeSel" onchange="switchMode()">
+          <option value="rgb">RGB</option>
+          <option value="hsl">HSL</option>
+        </select>
+      </div>
+      <div class="sliders" id="slidersWrap"></div>
+    </div>
+
+    <!-- Algorithm / settings -->
+    <div class="algo-col">
+      <div class="fg">
+        <div class="lbl">Algorithm</div>
+        <div class="sel-w">
+          <select class="fg-sel" id="algoSel" onchange="refresh()">
+            <option value="tailwind">Tailwind CSS</option>
+            <option value="material">Material</option>
+            <option value="linear">Linear</option>
+          </select>
+        </div>
+      </div>
+      <div class="fg">
+        <div class="lbl">Naming Pattern</div>
+        <div class="sel-w">
+          <select class="fg-sel" id="nameSel" onchange="refresh()">
+            <option value="tw">50, 100…900</option>
+            <option value="num">100, 200…</option>
+            <option value="ts">XS, S, M, L…</option>
+          </select>
+        </div>
+      </div>
+      <div class="fg">
+        <div class="lbl">Contrast Shift</div>
+        <div class="cval" id="cValDisp">0.00</div>
+        <input type="range" class="csl" id="cslider" min="-100" max="100" value="0" oninput="onContrast()">
+      </div>
+      <div class="fg">
+        <div class="lbl">Shade Count</div>
+        <div class="cnt-row">
+          <button class="cnt-btn" onclick="changeCount(-1)">−</button>
+          <span class="cnt-val" id="cntDisp">10</span>
+          <button class="cnt-btn" onclick="changeCount(1)">+</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ IMAGE UPLOAD ════ -->
+  <div class="card upload-card" id="uploadCard">
+    <div class="upload-inner">
+      <div class="sec-lbl">Extract Colors from Image</div>
+      <div class="drop" id="dropZone" onclick="document.getElementById('fileInp').click()">
+        <input type="file" id="fileInp" accept="image/*" style="display:none" onchange="onFile(event)">
+        <div class="drop-ico">🖼️</div>
+        <div class="drop-txt">Arrastra aquí o <b>haz clic para subir</b></div>
+      </div>
+      <div class="prev-row" id="prevRow">
+        <img class="prev-img" id="prevImg" src="" alt="">
+        <div>
+          <div class="ext-lbl">Colores extraídos — clic para usar como base</div>
+          <div class="ext-colors" id="extColors"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ PALETTE ════ -->
+  <div class="card">
+    <div class="pal-hdr">
+      <div class="pal-name"><input id="palName" value="Citron" onchange="refresh()"></div>
+      <div class="pal-btns">
+        <button class="btn btn-sm"       onclick="doExport('svg-view')">⬡ SVG</button>
+        <button class="btn btn-dark btn-sm" onclick="doExport('svg-dl')">↓ SVG</button>
+        <button class="btn btn-figma btn-sm" onclick="doExport('figma')" style="padding:0 14px">↗ Export to Figma</button>
+      </div>
+    </div>
+    <!-- Vision simulation -->
+    <div class="cb-bar">
+      <span class="cb-lbl">Vision</span>
+      <button class="cb-btn on"  data-cb="none"     onclick="setCB(this)">Normal</button>
+      <button class="cb-btn"     data-cb="cb-deut"  onclick="setCB(this)">Deuteranopia</button>
+      <button class="cb-btn"     data-cb="cb-prot"  onclick="setCB(this)">Protanopia</button>
+      <button class="cb-btn"     data-cb="cb-trit"  onclick="setCB(this)">Tritanopia</button>
+      <button class="cb-btn"     data-cb="cb-achrom" onclick="setCB(this)">Achromatopsia</button>
+    </div>
+    <div class="swatches" id="swGrid"></div>
+  </div>
+
+  <!-- ════ ACCESSIBILITY ════ -->
+  <div class="card a11y-card" id="a11yCard">
+    <div class="a11y-hdr">
+      <div class="a11y-title">♿ Accessibility — WCAG 2.1 <span class="live-badge">Live</span></div>
+    </div>
+    <p class="a11y-desc">Ratios WCAG 2.1 · <strong>AA Normal ≥4.5:1</strong> · <strong>AA Large ≥3:1</strong> · <strong>AAA ≥7:1</strong></p>
+    <div class="pair-sec">
+      <div class="lbl">Comparador de par</div>
+      <div class="pair-row">
+        <div class="fg" style="gap:6px">
+          <div class="lbl">Fondo</div>
+          <div class="sel-w"><select class="fg-sel" id="pairBg" style="width:120px" onchange="renderPair()"></select></div>
+        </div>
+        <div class="fg" style="gap:6px">
+          <div class="lbl">Texto</div>
+          <div class="sel-w"><select class="fg-sel" id="pairFg" style="width:120px" onchange="renderPair()"></select></div>
+        </div>
+        <div class="pair-preview" id="pairPreview">Aa Bb</div>
+        <div class="pair-info">
+          <div class="pair-ratio" id="pairRatio">—</div>
+          <div style="font-size:11px;color:var(--t3);margin-top:2px" id="pairLbl">Selecciona dos colores</div>
+          <div class="pair-badges" id="pairBadges"></div>
+        </div>
+      </div>
+    </div>
+    <div class="ct-wrap">
+      <table class="ct">
+        <thead><tr>
+          <th>Shade</th><th>Color</th>
+          <th>vs ⬜ White</th><th>vs ⬛ Black</th>
+          <th>Texto rec.</th><th>Nivel</th>
+        </tr></thead>
+        <tbody id="ctBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ════ CODE (dark elevation) ════ -->
+  <div class="code-card">
+    <div class="code-hdr">
+      <div class="tab-grp" id="codeTabs">
+        <button class="tab on"  data-tab="css"    onclick="setTab(this)">CSS</button>
+        <button class="tab"     data-tab="tw"     onclick="setTab(this)">Tailwind</button>
+        <button class="tab"     data-tab="tokens" onclick="setTab(this)">Tokens</button>
+        <button class="tab"     data-tab="figma"  onclick="setTab(this)">Figma JSON</button>
+      </div>
+      <div class="fmt-grp" id="fmtTabs">
+        <button class="fmt on"  data-fmt="hex"   onclick="setFmt(this)">HEX</button>
+        <button class="fmt"     data-fmt="rgba"  onclick="setFmt(this)">RGBA</button>
+        <button class="fmt"     data-fmt="hsl"   onclick="setFmt(this)">HSL</button>
+        <button class="fmt"     data-fmt="oklch" onclick="setFmt(this)">OKLCH</button>
+      </div>
+    </div>
+    <div class="code-body">
+      <pre class="code" id="codeOut"></pre>
+      <button class="btn-copy" id="copyBtn" onclick="doCopy()">📋 Copy</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- ════════════ FIGMA GUIDE MODAL ════════════ -->
+<div class="modal-overlay" id="figmaGuide" onclick="closeGuide(event)">
+  <div class="modal guide-modal">
+
+    <div class="modal-head">
+      <div class="modal-title">
+        ✦ Cómo exportar a Figma <span>Paso a paso</span>
+      </div>
+      <button class="modal-close" onclick="closeGuide(true)">✕</button>
+    </div>
+
+    <div class="steps">
+
+      <!-- Step 1 -->
+      <div class="step">
+        <div class="step-num s1">1</div>
+        <div class="step-body">
+          <div class="step-title">Crea tu Personal Access Token en Figma</div>
+          <div class="step-desc">
+            En Figma ve a <strong>Menu (☰) → Account Settings → Security</strong>.<br>
+            Baja hasta <em>Personal access tokens</em> y haz clic en
+            <strong>Generate new token</strong>. Dale un nombre y activa el permiso
+            <code>File content: Read &amp; write</code>.
+          </div>
+          <span class="step-tag purple">Figma → Account Settings</span>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="step">
+        <div class="step-num s2">2</div>
+        <div class="step-body">
+          <div class="step-title">Copia el File Key de tu archivo</div>
+          <div class="step-desc">
+            Abre el archivo Figma donde quieres importar los colores.<br>
+            En la URL del navegador, copia la parte resaltada:
+          </div>
+          <div class="url-box">
+            figma.com/design/<span class="hi">AbCdEfGhIjKlMnOp1234</span>/Mi-archivo
+          </div>
+          <span class="step-tag blue">URL del archivo Figma</span>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="step">
+        <div class="step-num s3">3</div>
+        <div class="step-body">
+          <div class="step-title">Haz clic en "↗ Export to Figma"</div>
+          <div class="step-desc">
+            En la sección de la paleta, pulsa el botón
+            <strong>↗ Export to Figma</strong>. Se abrirá un formulario donde
+            pegas el token y el File Key. Luego presiona
+            <strong>Crear variables en Figma →</strong>.
+          </div>
+          <span class="step-tag green">Paleta → Export to Figma</span>
+        </div>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="step">
+        <div class="step-num s4">4</div>
+        <div class="step-body">
+          <div class="step-title">Tus variables aparecen en Figma</div>
+          <div class="step-desc">
+            En Figma abre el panel <strong>Assets → Variables</strong> (o
+            pulsa <code>⊞</code> en la barra lateral). Verás una colección con
+            el nombre de tu paleta y todas las variables de color listas para
+            usar en tu diseño.
+          </div>
+          <span class="step-tag pink">Assets → Variables</span>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="guide-footer">
+      <div class="guide-note">
+        <strong>¿Archivo local?</strong> Si abres el HTML desde
+        <code>file://</code> puede haber bloqueo CORS. Usa
+        <code>npx serve .</code> o Live Server en VS Code.
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-sm" onclick="closeGuide(true)">Cerrar</button>
+        <button class="btn btn-figma" onclick="closeGuide(true);openFigmaModal()">
+          ↗ Ir a Export to Figma
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ════════════ FIGMA PUSH MODAL ════════════ -->
+<div class="modal-overlay" id="figmaModal" onclick="closeFigmaModal(event)">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">
+        ✦ Push to Figma <span>REST API</span>
+      </div>
+      <button class="modal-close" onclick="closeFigmaModal(true)">✕</button>
+    </div>
+
+    <!-- Token -->
+    <div class="modal-field">
+      <div class="lbl">Personal Access Token</div>
+      <input class="modal-inp" id="figmaToken" type="password"
+        placeholder="figd_XXXXXXXXXXXXXXXXXXXX…"
+        autocomplete="off" spellcheck="false">
+      <div class="modal-hint">
+        Figma → <strong>Menu → Account Settings → Security</strong> → <em>Personal access tokens</em> → Create new token.
+        Solo necesita permiso de <code>File content: Read & write</code>.
+      </div>
+    </div>
+
+    <!-- File Key -->
+    <div class="modal-field">
+      <div class="lbl">File Key — de la URL de tu archivo</div>
+      <div class="modal-url-row">
+        <div class="modal-url-pre">figma.com/design/</div>
+        <input class="modal-url-inp" id="figmaFileKey"
+          placeholder="AbCdEfGhIjKlMnOp1234"
+          autocomplete="off" spellcheck="false">
+        <div class="modal-url-pre" style="border-left:1px solid rgba(0,0,0,.07);border-right:none">/…</div>
+      </div>
+      <div class="modal-hint">
+        Abre tu archivo en Figma, copia la parte resaltada de la URL:<br>
+        <code>figma.com/design/<strong style="color:var(--purple)">AbCdEfGhIjKlMnOp1234</strong>/Mi-archivo</code>
+      </div>
+    </div>
+
+    <div class="modal-divider"></div>
+
+    <div class="modal-actions">
+      <button class="btn btn-sm" onclick="doExport('figma-json')">↓ Solo JSON</button>
+      <button class="btn btn-figma" id="figmaPushBtn" onclick="pushToFigma()">
+        ✦ Crear variables en Figma →
+      </button>
+    </div>
+
+    <div class="modal-status" id="figmaStatus"></div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer style="
+  text-align:center;padding:24px 20px 32px;
+  font-size:12px;color:var(--t3);
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  flex-wrap:wrap;
+">
+  <span>Creado por</span>
+  <a href="https://martin-mind.github.io/martin-mind/"
+     target="_blank" rel="noopener"
+     style="
+       font-weight:800;color:var(--t2);text-decoration:none;
+       padding:5px 14px;border-radius:50px;
+       background:var(--bg-card);
+       box-shadow:var(--neu-sm);
+       transition:all .18s;display:inline-flex;align-items:center;gap:6px;
+     "
+     onmouseover="this.style.boxShadow='var(--neu-md)';this.style.color='var(--t1)'"
+     onmouseout="this.style.boxShadow='var(--neu-sm)';this.style.color='var(--t2)'"
+  >
+    ✦ ui-martin
+  </a>
+</footer>
+
+<script>
+// ════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════
+const S={
+  hex:'#9DA634',r:157,g:166,b:52,
+  algo:'tailwind',naming:'tw',contrast:0,count:10,
+  tab:'css',fmt:'hex',mode:'rgb',
+  palette:[],theme:'light',uploadOpen:false,a11yOpen:false
+};
+
+// ════════════════════════════════════════
+//  COLOR MATH
+// ════════════════════════════════════════
+function hexToRgb(hex){
+  const m=/^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex.trim());
+  return m?{r:parseInt(m[1],16),g:parseInt(m[2],16),b:parseInt(m[3],16)}:null;
+}
+function rgbToHex(r,g,b){
+  return'#'+[r,g,b].map(x=>Math.round(Math.max(0,Math.min(255,x))).toString(16).padStart(2,'0')).join('').toUpperCase();
+}
+function rgbToHsl(r,g,b){
+  r/=255;g/=255;b/=255;
+  const mx=Math.max(r,g,b),mn=Math.min(r,g,b);
+  let h,s,l=(mx+mn)/2;
+  if(mx===mn){h=s=0}else{
+    const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);
+    switch(mx){case r:h=((g-b)/d+(g<b?6:0))/6;break;case g:h=((b-r)/d+2)/6;break;default:h=((r-g)/d+4)/6}
+  }
+  return[h*360,s*100,l*100];
+}
+function hslToRgb(h,s,l){
+  h/=360;s/=100;l/=100;
+  if(s===0)return[Math.round(l*255),Math.round(l*255),Math.round(l*255)];
+  const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q;
+  const hf=(p,q,t)=>{if(t<0)t++;if(t>1)t--;if(t<1/6)return p+(q-p)*6*t;if(t<.5)return q;if(t<2/3)return p+(q-p)*(2/3-t)*6;return p};
+  return[Math.round(hf(p,q,h+1/3)*255),Math.round(hf(p,q,h)*255),Math.round(hf(p,q,h-1/3)*255)];
+}
+function hslToHex(h,s,l){const[r,g,b]=hslToRgb(h,s,l);return rgbToHex(r,g,b)}
+function hexToHsl(hex){const{r,g,b}=hexToRgb(hex)||{r:0,g:0,b:0};return rgbToHsl(r,g,b)}
+function lum255(hex){const{r,g,b}=hexToRgb(hex)||{r:0,g:0,b:0};return(0.299*r+0.587*g+0.114*b)/255}
+function textOn(hex){return lum255(hex)>.5?'#111827':'#ffffff'}
+
+function wcagLum(hex){
+  const{r,g,b}=hexToRgb(hex)||{r:0,g:0,b:0};
+  const f=c=>{c/=255;return c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4)};
+  return .2126*f(r)+.7152*f(g)+.0722*f(b);
+}
+function cr(a,b){const l1=wcagLum(a),l2=wcagLum(b);return(Math.max(l1,l2)+.05)/(Math.min(l1,l2)+.05)}
+function wcagLvl(r){
+  if(r>=7)   return{n:'AAA',l:'AAA'};
+  if(r>=4.5) return{n:'AA', l:'AAA'};
+  if(r>=3)   return{n:'Fail',l:'AA'};
+  return{n:'Fail',l:'Fail'};
+}
+
+function rgbToOklch(r,g,b){
+  const f=x=>{x/=255;return x<=.04045?x/12.92:Math.pow((x+.055)/1.055,2.4)};
+  const rl=f(r),gl=f(g),bl=f(b);
+  const X=.4124564*rl+.3575761*gl+.1804375*bl,Y=.2126729*rl+.7151522*gl+.0721750*bl,Z=.0193339*rl+.1191920*gl+.9503041*bl;
+  const lm=Math.cbrt(.8189330101*X+.3618667424*Y-.1288597137*Z);
+  const mm=Math.cbrt(.0329845436*X+.9293118715*Y+.0361456387*Z);
+  const sm=Math.cbrt(.0482003018*X+.2643662691*Y+.6338517070*Z);
+  const L=.2104542553*lm+.7936177850*mm-.0040720468*sm;
+  const a=1.9779984951*lm-2.4285922050*mm+.4505937099*sm;
+  const b2=.0259040371*lm+.7827717662*mm-.8086757660*sm;
+  let H=Math.atan2(b2,a)*180/Math.PI;if(H<0)H+=360;
+  return[L,Math.sqrt(a*a+b2*b2),H];
+}
+function fmtC(hex,fmt){
+  const rgb=hexToRgb(hex);if(!rgb)return hex;
+  if(fmt==='hex') return hex.toLowerCase();
+  if(fmt==='rgba')return`rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 1)`;
+  if(fmt==='hsl'){const[h,s,l]=rgbToHsl(rgb.r,rgb.g,rgb.b);return`hsl(${Math.round(h)}, ${Math.round(s)}%, ${Math.round(l)}%)`}
+  if(fmt==='oklch'){const[L,C,H]=rgbToOklch(rgb.r,rgb.g,rgb.b);return`oklch(${L.toFixed(3)} ${C.toFixed(3)} ${Math.round(H)})`}
+  return hex.toLowerCase();
+}
+
+// ════════════════════════════════════════
+//  COLOR NAME
+// ════════════════════════════════════════
+function colorName(hex){
+  const[h,s,l]=hexToHsl(hex);
+  if(s<9){if(l>90)return'White';if(l>72)return'Silver';if(l>50)return'Gray';if(l>28)return'Charcoal';return'Black'}
+  const t=[[8,'Red'],[20,'Vermilion'],[32,'Orange'],[46,'Amber'],[58,'Yellow'],[74,'Lime'],[90,'Citron'],[150,'Green'],[172,'Emerald'],[195,'Teal'],[210,'Cyan'],[240,'Blue'],[258,'Azure'],[270,'Indigo'],[285,'Violet'],[308,'Purple'],[328,'Magenta'],[348,'Pink'],[360,'Rose']];
+  for(const[m,n]of t)if(h<=m)return n;
+  return'Red';
+}
+
+// ════════════════════════════════════════
+//  PALETTE
+// ════════════════════════════════════════
+function shadeNames(){
+  const{count:c,naming:n}=S;
+  if(n==='tw'){
+    const b=[50,100,200,300,400,500,600,700,800,900];
+    if(c<=10)return b.slice(0,c);
+    const e=[...b];for(let i=1;e.length<c;i++)e.push(1000+(i-1)*100);return e;
+  }
+  if(n==='num')return Array.from({length:c},(_,i)=>(i+1)*100);
+  return['50','XS','S','M','L','XL','2XL','3XL','4XL','5XL','6XL','7XL','8XL','9XL','10XL','11XL','12XL','13XL','14XL','15XL'].slice(0,c);
+}
+function buildPalette(){
+  const[h,s,l]=rgbToHsl(S.r,S.g,S.b);
+  const c=S.count,k=S.contrast;
+  const maxL=Math.min(97,95+k*12),minL=Math.max(3,5-k*8);
+  return Array.from({length:c},(_,i)=>{
+    const t=c===1?.5:i/(c-1);
+    let li;
+    if(S.algo==='tailwind')     li=maxL-Math.pow(t,.78)*(maxL-minL);
+    else if(S.algo==='material')li=maxL-Math.pow(t,.6)*(maxL-minL);
+    else                        li=maxL-t*(maxL-minL);
+    li=Math.max(2,Math.min(97,li));
+    const sat=Math.max(0,Math.min(100,s*(1-Math.pow(Math.abs(2*t-1),2)*.18)));
+    return{hex:hslToHex((h+(0.5-t)*4+360)%360,sat,li),li};
+  });
+}
+function findBase(p){
+  const[,,bl]=rgbToHsl(S.r,S.g,S.b);
+  let bi=0,bd=999;
+  p.forEach((sh,i)=>{const[,,l]=hexToHsl(sh.hex);const d=Math.abs(l-bl);if(d<bd){bd=d;bi=i}});
+  return bi;
+}
+
+// ════════════════════════════════════════
+//  RENDER SWATCHES
+// ════════════════════════════════════════
+function wcagBadge(hex){
+  const best=Math.max(cr(hex,'#FFF'),cr(hex,'#000'));
+  if(best>=7)  return`<span class="sw-badge aaa">AAA</span>`;
+  if(best>=4.5)return`<span class="sw-badge aa">AA</span>`;
+  if(best>=3)  return`<span class="sw-badge aa-lg">AA Large</span>`;
+  return`<span class="sw-badge fail">Fail</span>`;
+}
+function renderSwatches(){
+  const grid=document.getElementById('swGrid');
+  const names=shadeNames(),baseIdx=findBase(S.palette);
+  grid.innerHTML='';
+  S.palette.forEach((sh,i)=>{
+    const tc=textOn(sh.hex);
+    const d=document.createElement('div');
+    d.className='sw';d.style.background=sh.hex;d.style.color=tc;
+    d.title=`${names[i]}: ${sh.hex}`;
+    d.onclick=()=>applyColor(sh.hex);
+    d.innerHTML=`
+      ${i===baseIdx?'<div class="sw-dot"></div>':''}
+      <div class="sw-top">${wcagBadge(sh.hex)}</div>
+      <div class="sw-bot">
+        <div class="sw-num">${names[i]}</div>
+        <div class="sw-hex">${sh.hex.toLowerCase()}</div>
+      </div>`;
+    grid.appendChild(d);
+  });
+  // Update palette name
+  const ni=document.getElementById('palName');
+  if(!ni.dataset.custom)ni.value=colorName(rgbToHex(S.r,S.g,S.b));
+  // Dynamic glow on color ring
+  const ring=document.getElementById('swatchRing');
+  ring.style.boxShadow=`var(--neu-md), 0 0 0 3px var(--bg-card), 0 0 20px 4px ${S.hex}55`;
+  // Glow on controls card
+  const card=document.getElementById('ctrlCard');
+  card.style.setProperty('--glow-color',S.hex+'33');
+  card.style.boxShadow=`var(--neu), 0 0 40px -12px ${S.hex}44`;
+}
+
+// ════════════════════════════════════════
+//  COLOR BLINDNESS
+// ════════════════════════════════════════
+function setCB(el){
+  document.querySelectorAll('.cb-btn').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  const id=el.dataset.cb;
+  document.getElementById('swGrid').style.filter=id==='none'?'none':`url(#${id})`;
+}
+
+// ════════════════════════════════════════
+//  ACCESSIBILITY
+// ════════════════════════════════════════
+function renderA11y(){
+  if(!S.a11yOpen)return;
+  const names=shadeNames(),body=document.getElementById('ctBody');
+  body.innerHTML='';
+  S.palette.forEach((sh,i)=>{
+    const cW=cr(sh.hex,'#FFF'),cB=cr(sh.hex,'#000');
+    const best=Math.max(cW,cB);
+    const bHex=cW>cB?'#FFF':'#000';
+    const bTxt=cW>cB?'⬜ White':'⬛ Black';
+    const lv=wcagLvl(best);
+    const rc=v=>v>=7?'g':v>=4.5?'m':'b';
+    const nb=lv.n==='AAA'?`<span class="lvl w-aaa">AAA</span>`:lv.n==='AA'?`<span class="lvl w-aa">AA</span>`:`<span class="lvl w-fail">Fail</span>`;
+    const lb=lv.l==='AAA'?`<span class="lvl w-aaa">AAA Lg</span>`:lv.l==='AA'?`<span class="lvl w-aa">AA Lg</span>`:`<span class="lvl w-fail">Fail</span>`;
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td style="font-family:monospace;font-weight:800">${names[i]}</td>
+      <td><span class="ct-sw" style="background:${sh.hex}"></span></td>
+      <td><span class="cr ${rc(cW)}">${cW.toFixed(2)}:1</span></td>
+      <td><span class="cr ${rc(cB)}">${cB.toFixed(2)}:1</span></td>
+      <td><span style="padding:3px 9px;border-radius:6px;font-size:11px;font-weight:700;background:${sh.hex};color:${bHex}">${bTxt}</span></td>
+      <td>${nb}${lb}</td>`;
+    body.appendChild(tr);
+  });
+  populatePairSels();renderPair();
+}
+function populatePairSels(){
+  const names=shadeNames();
+  ['pairBg','pairFg'].forEach((id,j)=>{
+    const sel=document.getElementById(id),cur=sel.value;sel.innerHTML='';
+    S.palette.forEach((sh,i)=>{const o=new Option(`${names[i]} — ${sh.hex.toLowerCase()}`,sh.hex);sel.add(o)});
+    if(!cur)sel.selectedIndex=j===0?0:S.palette.length-1;
+  });
+}
+function renderPair(){
+  const bg=document.getElementById('pairBg').value;
+  const fg=document.getElementById('pairFg').value;
+  if(!bg||!fg)return;
+  const ratio=cr(bg,fg);const lv=wcagLvl(ratio);
+  document.getElementById('pairPreview').style.cssText=`background:${bg};color:${fg}`;
+  document.getElementById('pairRatio').textContent=ratio.toFixed(2)+':1';
+  document.getElementById('pairRatio').style.color=ratio>=4.5?'#16a34a':ratio>=3?'#b45309':'#dc2626';
+  document.getElementById('pairLbl').textContent=ratio>=4.5?'✓ Pasa AA texto normal':ratio>=3?'⚠ Solo AA texto grande':'✗ No pasa ningún nivel AA';
+  const bd=document.getElementById('pairBadges');bd.innerHTML='';
+  [{l:'AAA',p:ratio>=7,c:'w-aaa'},{l:'AA Normal',p:ratio>=4.5,c:'w-aa'},{l:'AA Large',p:ratio>=3,c:'w-aalg'},{l:'UI 3:1',p:ratio>=3,c:'w-aalg'}]
+  .forEach(({l,p,c})=>{const s=document.createElement('span');s.className=`w-badge ${p?c:'w-fail'}`;s.textContent=(p?'✓ ':'✗ ')+l;bd.appendChild(s)});
+}
+
+// ════════════════════════════════════════
+//  CODE
+// ════════════════════════════════════════
+function renderCode(){
+  const out=document.getElementById('codeOut');
+  const names=shadeNames();
+  const pn=(document.getElementById('palName').value||'color').toLowerCase().replace(/\s+/g,'-');
+  let h='';
+  if(S.tab==='css'){
+    h+=`<span class="cm">/* CSS Variables — Color Generator */</span>\n<span class="cs">:root</span> {\n`;
+    S.palette.forEach((sh,i)=>h+=`  <span class="cv">--${pn}-${names[i]}</span><span class="cc">:</span> <span class="cv2">${fmtC(sh.hex,S.fmt)}</span><span class="cc">;</span>\n`);
+    h+=`}`;
+  }else if(S.tab==='tw'){
+    h+=`<span class="cm">// tailwind.config.js</span>\n<span class="cv">module</span>.exports = {\n  theme: { extend: { colors: {\n    <span class="cs">'${pn}'</span>: {\n`;
+    S.palette.forEach((sh,i)=>h+=`      <span class="cv">${names[i]}</span><span class="cc">:</span> <span class="cv2">'${fmtC(sh.hex,S.fmt)}'</span>,\n`);
+    h+=`    },\n  }}}\n}`;
+  }else if(S.tab==='tokens'){
+    h+=`<span class="cm">// Design Tokens W3C</span>\n{\n`;
+    S.palette.forEach((sh,i)=>h+=`  <span class="cv">"${pn}-${names[i]}"</span>: { <span class="cc">"value"</span>: <span class="cv2">"${fmtC(sh.hex,S.fmt)}"</span>, <span class="cc">"type"</span>: <span class="cv2">"color"</span> },\n`);
+    h+=`}`;
+  }else if(S.tab==='figma'){
+    h+=`<span class="cm">// Tokens Studio for Figma — Plugins → Tokens Studio → Load JSON</span>\n{\n  <span class="cv">"${pn}"</span>: {\n`;
+    S.palette.forEach((sh,i)=>h+=`    <span class="cv">"${names[i]}"</span>: { <span class="cc">"value"</span>: <span class="cv2">"${fmtC(sh.hex,S.fmt)}"</span>, <span class="cc">"type"</span>: <span class="cv2">"color"</span> },\n`);
+    h+=`  }\n}`;
+  }
+  out.innerHTML=h;
+}
+function refresh(){
+  S.algo=document.getElementById('algoSel').value;
+  S.naming=document.getElementById('nameSel').value;
+  S.palette=buildPalette();
+  renderSwatches();renderCode();renderA11y();
+}
+
+// ════════════════════════════════════════
+//  SLIDERS
+// ════════════════════════════════════════
+function buildSliders(){
+  const wrap=document.getElementById('slidersWrap');wrap.innerHTML='';
+  const defs=S.mode==='rgb'
+    ?[{id:'s0',l:'R',max:255,v:S.r},{id:'s1',l:'G',max:255,v:S.g},{id:'s2',l:'B',max:255,v:S.b}]
+    :[{id:'s0',l:'H',max:360,v:Math.round(rgbToHsl(S.r,S.g,S.b)[0])},
+      {id:'s1',l:'S',max:100, v:Math.round(rgbToHsl(S.r,S.g,S.b)[1])},
+      {id:'s2',l:'L',max:100, v:Math.round(rgbToHsl(S.r,S.g,S.b)[2])}];
+  defs.forEach(({id,l,max,v})=>{
+    const row=document.createElement('div');row.className='sl-row';
+    row.innerHTML=`<span class="sl-lbl">${l}</span><input type="range" class="sl" id="${id}" min="0" max="${max}" value="${v}" oninput="onSlide()"><span class="sl-val" id="${id}v">${v}</span>`;
+    wrap.appendChild(row);
+  });
+  updateGrads();
+}
+function onSlide(){
+  const v0=+document.getElementById('s0').value;
+  const v1=+document.getElementById('s1').value;
+  const v2=+document.getElementById('s2').value;
+  ['s0','s1','s2'].forEach((id,i)=>document.getElementById(id+'v').textContent=[v0,v1,v2][i]);
+  if(S.mode==='rgb'){S.r=v0;S.g=v1;S.b=v2}
+  else{const[r,g,b]=hslToRgb(v0,v1,v2);S.r=r;S.g=g;S.b=b}
+  S.hex=rgbToHex(S.r,S.g,S.b);
+  document.getElementById('hexInp').value=S.hex;
+  document.getElementById('swatchInner').style.background=S.hex;
+  updateGrads();refresh();
+}
+function updateGrads(){
+  const s0=document.getElementById('s0'),s1=document.getElementById('s1'),s2=document.getElementById('s2');
+  if(!s0)return;
+  if(S.mode==='rgb'){
+    const{r,g,b}=S;
+    s0.style.background=`linear-gradient(to right,rgb(0,${g},${b}),rgb(255,${g},${b}))`;
+    s1.style.background=`linear-gradient(to right,rgb(${r},0,${b}),rgb(${r},255,${b}))`;
+    s2.style.background=`linear-gradient(to right,rgb(${r},${g},0),rgb(${r},${g},255))`;
+  }else{
+    const[h,sa,l]=rgbToHsl(S.r,S.g,S.b);
+    s0.style.background='linear-gradient(to right,hsl(0,100%,50%),hsl(60,100%,50%),hsl(120,100%,50%),hsl(180,100%,50%),hsl(240,100%,50%),hsl(300,100%,50%),hsl(360,100%,50%))';
+    s1.style.background=`linear-gradient(to right,hsl(${Math.round(h)},0%,${Math.round(l)}%),hsl(${Math.round(h)},100%,${Math.round(l)}%))`;
+    s2.style.background=`linear-gradient(to right,#000,hsl(${Math.round(h)},${Math.round(sa)}%,50%),#fff)`;
+  }
+}
+function switchMode(){S.mode=document.getElementById('modeSel').value;buildSliders()}
+
+// ════════════════════════════════════════
+//  HEX / NATIVE
+// ════════════════════════════════════════
+function onHexInput(val){
+  const rgb=hexToRgb(val);if(!rgb)return;
+  S.hex=val.toUpperCase();S.r=rgb.r;S.g=rgb.g;S.b=rgb.b;
+  document.getElementById('swatchInner').style.background=S.hex;
+  buildSliders();refresh();
+}
+document.getElementById('nativePicker').addEventListener('input',e=>{
+  onHexInput(e.target.value);document.getElementById('hexInp').value=S.hex;
+});
+function applyColor(hex){
+  const rgb=hexToRgb(hex);if(!rgb)return;
+  S.hex=hex.toUpperCase();S.r=rgb.r;S.g=rgb.g;S.b=rgb.b;
+  document.getElementById('hexInp').value=S.hex;
+  document.getElementById('swatchInner').style.background=S.hex;
+  buildSliders();refresh();
+}
+
+// ════════════════════════════════════════
+//  CONTROLS
+// ════════════════════════════════════════
+function onContrast(){
+  const v=+document.getElementById('cslider').value;
+  S.contrast=v/100;
+  document.getElementById('cValDisp').textContent=(v/100).toFixed(2);
+  refresh();
+}
+function changeCount(d){
+  S.count=Math.max(3,Math.min(24,S.count+d));
+  document.getElementById('cntDisp').textContent=S.count;
+  refresh();
+}
+function setTab(el){document.querySelectorAll('#codeTabs .tab').forEach(t=>t.classList.remove('on'));el.classList.add('on');S.tab=el.dataset.tab;renderCode()}
+function setFmt(el){document.querySelectorAll('#fmtTabs .fmt').forEach(t=>t.classList.remove('on'));el.classList.add('on');S.fmt=el.dataset.fmt;renderCode()}
+
+// ════════════════════════════════════════
+//  THEME
+// ════════════════════════════════════════
+function toggleTheme(){
+  S.theme=S.theme==='light'?'dark':'light';
+  document.documentElement.setAttribute('data-theme',S.theme);
+  document.getElementById('tglTrack').classList.toggle('on',S.theme==='dark');
+  document.getElementById('tglEmoji').textContent=S.theme==='dark'?'☀️':'🌙';
+}
+
+// ════════════════════════════════════════
+//  PANEL TOGGLES
+// ════════════════════════════════════════
+function toggleUpload(){
+  S.uploadOpen=!S.uploadOpen;
+  document.getElementById('uploadCard').classList.toggle('open',S.uploadOpen);
+  document.getElementById('btnUpload').classList.toggle('active',S.uploadOpen);
+}
+function toggleA11y(){
+  S.a11yOpen=!S.a11yOpen;
+  document.getElementById('a11yCard').classList.toggle('open',S.a11yOpen);
+  document.getElementById('btnA11y').classList.toggle('active',S.a11yOpen);
+  if(S.a11yOpen)renderA11y();
+}
+
+// ════════════════════════════════════════
+//  IMAGE UPLOAD + K-MEANS
+// ════════════════════════════════════════
+const dz=document.getElementById('dropZone');
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over')});
+dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
+dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/'))loadImg(f)});
+function onFile(e){const f=e.target.files[0];if(f)loadImg(f)}
+function loadImg(file){
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const img=new Image();
+    img.onload=()=>{
+      document.getElementById('prevImg').src=e.target.result;
+      document.getElementById('prevRow').classList.add('show');
+      const cv=document.createElement('canvas');const sz=180;
+      cv.width=sz;cv.height=Math.round(img.height/img.width*sz);
+      const ctx=cv.getContext('2d');ctx.drawImage(img,0,0,cv.width,cv.height);
+      renderExtracted(kMeans(ctx.getImageData(0,0,cv.width,cv.height),8));
+    };img.src=e.target.result;
+  };reader.readAsDataURL(file);
+}
+function kMeans(imgData,k){
+  const data=imgData.data,px=[];
+  const step=Math.max(1,Math.floor(data.length/(4*2500)));
+  for(let i=0;i<data.length;i+=4*step){
+    const r=data[i],g=data[i+1],b=data[i+2],a=data[i+3];
+    if(a>128&&!(r>248&&g>248&&b>248)&&!(r<8&&g<8&&b<8))px.push([r,g,b]);
+  }
+  if(!px.length)return['#888'];
+  let centers=[];
+  for(let i=0;centers.length<k&&centers.length<px.length;i++)centers.push([...px[Math.floor((i/k)*px.length)]]);
+  for(let it=0;it<20;it++){
+    const cls=Array.from({length:k},()=>[]);
+    for(const p of px){let md=Infinity,mi=0;for(let i=0;i<centers.length;i++){const d=d2(p,centers[i]);if(d<md){md=d;mi=i}}cls[mi].push(p)}
+    let ch=false;
+    for(let i=0;i<k;i++){
+      if(!cls[i].length)continue;
+      const n=[cls[i].reduce((s,p)=>s+p[0],0)/cls[i].length,cls[i].reduce((s,p)=>s+p[1],0)/cls[i].length,cls[i].reduce((s,p)=>s+p[2],0)/cls[i].length];
+      if(d2(n,centers[i])>1)ch=true;centers[i]=n;
+    }
+    if(!ch)break;
+  }
+  return centers.map(c=>rgbToHex(Math.round(c[0]),Math.round(c[1]),Math.round(c[2])));
+}
+function d2(a,b){return(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2}
+function renderExtracted(cols){
+  const wrap=document.getElementById('extColors');wrap.innerHTML='';
+  cols.forEach(hex=>{
+    const d=document.createElement('div');d.className='ext-c';
+    d.style.background=hex;d.title=hex;
+    d.textContent=hex.slice(1).toLowerCase();d.style.color=textOn(hex);
+    d.onclick=()=>{applyColor(hex);document.getElementById('palName').removeAttribute('data-custom')};
+    wrap.appendChild(d);
+  });
+}
+
+// ════════════════════════════════════════
+//  EXPORT
+// ════════════════════════════════════════
+// ════════════════════════════════════════
+//  FIGMA GUIDE MODAL
+// ════════════════════════════════════════
+function openGuide(){
+  document.getElementById('figmaGuide').classList.add('open');
+}
+function closeGuide(force){
+  if(force===true || force?.target?.id==='figmaGuide')
+    document.getElementById('figmaGuide').classList.remove('open');
+}
+
+// ════════════════════════════════════════
+//  FIGMA PUSH MODAL
+// ════════════════════════════════════════
+function openFigmaModal(){
+  document.getElementById('figmaModal').classList.add('open');
+  document.getElementById('figmaStatus').className='modal-status';
+  document.getElementById('figmaStatus').textContent='';
+}
+function closeFigmaModal(force){
+  if(force===true || force?.target?.id==='figmaModal')
+    document.getElementById('figmaModal').classList.remove('open');
+}
+
+async function pushToFigma(){
+  const token   = document.getElementById('figmaToken').value.trim();
+  const fileKey = document.getElementById('figmaFileKey').value.trim();
+  const status  = document.getElementById('figmaStatus');
+  const btn     = document.getElementById('figmaPushBtn');
+
+  if(!token){setStatus('err','⚠ Ingresa tu Personal Access Token.');return}
+  if(!fileKey){setStatus('err','⚠ Ingresa el File Key de tu archivo Figma.');return}
+
+  setStatus('load','<span class="spin">⟳</span> Conectando con Figma…');
+  btn.disabled=true;
+
+  const pn    = (document.getElementById('palName').value||'palette').trim();
+  const names = shadeNames();
+
+  try{
+    // ── 1. Obtener colecciones existentes ──────────────────────
+    const getRes = await fetch(
+      `https://api.figma.com/v1/files/${fileKey}/variables/local`,
+      {headers:{'X-Figma-Token':token}}
+    );
+    if(getRes.status===403){setStatus('err','✕ Token inválido o sin permisos de escritura.');btn.disabled=false;return}
+    if(getRes.status===404){setStatus('err','✕ File Key no encontrado. Verifica la URL.');btn.disabled=false;return}
+    if(!getRes.ok){setStatus('err',`✕ Error ${getRes.status}: ${getRes.statusText}`);btn.disabled=false;return}
+
+    const existing = await getRes.json();
+    const cols     = existing?.meta?.variableCollections || {};
+
+    // ── 2. ¿Ya existe una colección con este nombre? ───────────
+    let collectionId = null;
+    let modeId       = null;
+    for(const [id,col] of Object.entries(cols)){
+      if(col.name===pn){collectionId=id;modeId=col.defaultModeId;break}
+    }
+
+    setStatus('load','<span class="spin">⟳</span> Creando variables de color…');
+
+    // ── 3. Construir payload ────────────────────────────────────
+    const tempColId  = 'col_temp_1';
+    const tempModeId = 'mode_temp_1';
+
+    const variableCollections = collectionId ? [] : [{
+      action:'CREATE', id:tempColId, name:pn, initialModeId:tempModeId
+    }];
+    const variableModes = collectionId ? [] : [{
+      action:'CREATE', id:tempModeId, name:'Default',
+      variableCollectionId:tempColId
+    }];
+
+    const useColId  = collectionId || tempColId;
+    const useModeId = modeId       || tempModeId;
+
+    // Verificar variables existentes para hacer UPDATE en vez de CREATE
+    const existVars = existing?.meta?.variables || {};
+    const varByName = {};
+    for(const [id,v] of Object.entries(existVars)){
+      if(v.variableCollectionId===collectionId) varByName[v.name]=id;
+    }
+
+    const variables        = [];
+    const variableModeValues = [];
+
+    S.palette.forEach((sh,i)=>{
+      const varName = `${pn}/${names[i]}`;
+      const rgb     = hexToRgb(sh.hex);
+      const value   = {r:rgb.r/255, g:rgb.g/255, b:rgb.b/255, a:1};
+      const tempId  = `var_temp_${i}`;
+      const existId = varByName[varName];
+
+      variables.push(existId
+        ? {action:'UPDATE', id:existId, name:varName, variableCollectionId:useColId, resolvedType:'COLOR'}
+        : {action:'CREATE', id:tempId,  name:varName, variableCollectionId:useColId, resolvedType:'COLOR'}
+      );
+      variableModeValues.push({
+        variableId: existId||tempId,
+        modeId:     useModeId,
+        value
+      });
+    });
+
+    // ── 4. POST ─────────────────────────────────────────────────
+    const postRes = await fetch(
+      `https://api.figma.com/v1/files/${fileKey}/variables`,
+      {
+        method:'POST',
+        headers:{'X-Figma-Token':token,'Content-Type':'application/json'},
+        body:JSON.stringify({variableCollections,variableModes,variables,variableModeValues})
+      }
+    );
+
+    if(!postRes.ok){
+      const err=await postRes.json().catch(()=>({}));
+      setStatus('err',`✕ ${err.message||'Error al crear variables. Verifica permisos del token.'}`);
+      btn.disabled=false;return;
+    }
+
+    const result=await postRes.json();
+    const count=variables.length;
+    const action=collectionId?'actualizadas':'creadas';
+    setStatus('ok',
+      `✓ ${count} variables ${action} en la colección "<strong>${pn}</strong>".<br>
+       En Figma: panel <em>Variables</em> (⊞ Assets → Variables).`
+    );
+  }catch(e){
+    if(e.name==='TypeError')
+      setStatus('err','✕ Error de red. Si usas el archivo local (file://), abre desde un servidor local o usa la extensión Live Server.');
+    else
+      setStatus('err','✕ '+e.message);
+  }
+  btn.disabled=false;
+}
+
+function setStatus(type,html){
+  const el=document.getElementById('figmaStatus');
+  el.className='modal-status '+type;
+  el.innerHTML=html;
+}
+
+function doExport(type){
+  const names=shadeNames(),pn=document.getElementById('palName').value||'palette';
+  if(type==='figma'){openFigmaModal();return}
+  if(type==='figma-json'){
+    const key=pn.toLowerCase().replace(/\s+/g,'-'),obj={};obj[key]={};
+    S.palette.forEach((sh,i)=>{obj[key][names[i]]={value:sh.hex.toLowerCase(),type:'color'}});
+    const a=Object.assign(document.createElement('a'),{href:URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'})),download:`${key}-tokens.json`});
+    a.click();return;
+  }
+  const sw=72,gap=5,cols=Math.min(11,S.count),rows=Math.ceil(S.count/cols);
+  const W=cols*(sw+gap)-gap,H=rows*(sw+gap)-gap+36;
+  let svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#e2e8f2" rx="10"/>`;
+  svg+=`<text x="6" y="22" font-family="sans-serif" font-size="13" font-weight="800" fill="#1c2a3a">${pn}</text>`;
+  S.palette.forEach((sh,i)=>{
+    const col=i%cols,row=Math.floor(i/cols),x=col*(sw+gap),y=30+row*(sw+gap),tc=textOn(sh.hex);
+    svg+=`<rect x="${x}" y="${y}" width="${sw}" height="${sw}" rx="8" fill="${sh.hex}"/>`;
+    svg+=`<text x="${x+5}" y="${y+sw-13}" font-family="monospace" font-size="8" fill="${tc}" opacity=".9">${names[i]}</text>`;
+    svg+=`<text x="${x+5}" y="${y+sw-4}" font-family="monospace" font-size="7" fill="${tc}" opacity=".7">${sh.hex.toLowerCase()}</text>`;
+  });
+  svg+=`</svg>`;
+  if(type==='svg-dl'){const a=Object.assign(document.createElement('a'),{href:URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'})),download:`${pn.toLowerCase()}-palette.svg`});a.click()}
+  else{const w=window.open();w.document.write(svg)}
+}
+
+function doCopy(){
+  navigator.clipboard.writeText(document.getElementById('codeOut').innerText||'').then(()=>{
+    const btn=document.getElementById('copyBtn');
+    btn.textContent='✓ Copied!';btn.classList.add('ok');
+    setTimeout(()=>{btn.textContent='📋 Copy';btn.classList.remove('ok')},2000);
+  });
+}
+
+// ════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════
+function init(){
+  document.getElementById('swatchInner').style.background=S.hex;
+  document.getElementById('hexInp').value=S.hex;
+  buildSliders();refresh();
+}
+init();
+</script>
+</body>
+</html>
